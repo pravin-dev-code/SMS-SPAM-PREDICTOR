@@ -1,25 +1,57 @@
-import streamlit as st
+import os
 import pickle
+from pathlib import Path
 
-st.set_page_config(page_title="Spam Detector")
+from flask import Flask, render_template, request
 
-st.title("📩 SMS Spam Classifier")
+app = Flask(__name__)
 
-# Load model
-model = pickle.load(open("model.pkl", "rb"))
-vectorizer = pickle.load(open("vectorizer.pkl", "rb"))
+BASE_DIR = Path(__file__).resolve().parent
 
-message = st.text_area("Enter your message")
+# Load trained ML model and TF-IDF vectorizer
+with open(BASE_DIR / "model.pkl", "rb") as f:
+    model = pickle.load(f)
 
-if st.button("Predict"):
+with open(BASE_DIR / "vectorizer.pkl", "rb") as f:
+    vectorizer = pickle.load(f)
 
-    if message.strip() == "":
-        st.warning("Please enter a message")
-    else:
-        data = vectorizer.transform([message])
-        prediction = model.predict(data)[0]
+
+@app.route("/", methods=["GET"])
+def home():
+    return render_template("index.html")
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+
+    message = request.form.get("message", "").strip()
+
+    if not message:
+        return render_template(
+            "index.html",
+            prediction_text="Please enter a message."
+        )
+
+    try:
+        transformed_message = vectorizer.transform([message])
+        prediction = model.predict(transformed_message)[0]
 
         if prediction == 1:
-            st.error("Spam 🚨")
+            result = "🚨 This message is SPAM"
         else:
-            st.success("Not Spam ✅")
+            result = "✅ This message is NOT SPAM"
+
+        return render_template(
+            "index.html",
+            prediction_text=result
+        )
+
+    except Exception as e:
+        return render_template(
+            "index.html",
+            prediction_text="Prediction failed. Please try again."
+        )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

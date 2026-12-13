@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SMS Spam Predictor</title>
+
+
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+    }
+
+    .container {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        width: 420px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    h1 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    input[type="text"] {
+        width: 90%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        margin-bottom: 20px;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    input[type="text"]:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102,126,234,0.5);
+    }
+
+    button {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #5a67d8;
+        transform: scale(1.05);
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #222;
+    }
+
+    .footer {
+        margin-top: 15px;
+        font-size: 13px;
+        color: #888;
+    }
+</style>
+
+
+</head>
+
+<body>
+
+
+<div class="container">
+
+    <h1>📩 SMS Spam Predictor</h1>
+
+    <p>Enter your message below to check whether it is <b>Spam</b> or <b>Not Spam</b>.</p>
+
+    <form action="/predict" method="post">
+
+        <input 
+            type="text" 
+            name="message" 
+            placeholder="Type your SMS message here..."
+            required
+        >
+
+        <br>
+
+        <button type="submit">
+            Predict Message
+        </button>
+
+    </form>
+
+    {% if prediction_text %}
+    <div class="result">
+        Result: {{ prediction_text }}
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Machine Learning Project
+    </div>
+
+</div>
+
+
+</body>
+</html>
